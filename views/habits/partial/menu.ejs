@@ -1,0 +1,12 @@
+<!-- views/partials/menu.ejs -->
+<nav style="background: white; padding: 10px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; border-radius: 10px;">
+    <ul style="display: flex; list-style: none; gap: 20px; font-weight: 600;">
+        <li><a href="/habits/" style="text-decoration: none; color: #667eea;">Home</a></li>
+        <li><a href="#tasks-tab" onclick="showTab('tasks')" style="text-decoration: none; color: #667eea;">Aufgaben</a></li>
+        <li><a href="/habits/groups" style="text-decoration: none; color: #667eea;">Gruppen</a></li>
+        <li><a href="/habits/friends" style="text-decoration: none; color: #667eea;">Freunde</a></li>
+        <li><a href="#leaderboard-tab" onclick="showTab('leaderboard')" style="text-decoration: none; color: #667eea;">Leaderboard</a></li>
+        <li><a href="#analytics-tab" onclick="showTab('analytics')" style="text-decoration: none; color: #667eea;">Analytics</a></li>
+        <li><a href="javascript:void(0)" onclick="logout()" style="text-decoration: none; color: #dc3545;">Logout</a></li>
+    </ul>
+</nav>

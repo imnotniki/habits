@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .auth-section, .main-app {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .auth-forms {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e1e5e9;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .habit-item, .task-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .habit-content {
+            flex: 1;
+        }
+
+        .habit-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .habit-meta {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .streak-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .points-badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .habit-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .rank {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            margin: 50px auto;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .auth-forms {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Wir verbessern uns stets um 1%</h2>
+        </div>
+        
+        <%- include('habits/partial/menu') %>
+
+
+        <!-- Authentication Section -->
+        <div id="auth-section" class="auth-section">
+            <div class="auth-forms">
+                <div>
+                    <h2>Login</h2>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="login-email">Email:</label>
+                            <input type="email" id="login-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password:</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <button type="submit" class="btn">Login</button>
+                    </form>
+                </div>
+                <div>
+                    <h2>Register</h2>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label for="register-username">Username:</label>
+                            <input type="text" id="register-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email">Email:</label>
+                            <input type="email" id="register-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password">Password:</label>
+                            <input type="password" id="register-password" required>
+                        </div>
+                        <button type="submit" class="btn">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Application -->
+        <div id="main-app" class="main-app hidden">
+            <!-- Dashboard Stats -->
+            <div class="dashboard">
+                <div class="stat-card">
+                    <div class="stat-number" id="habits-today">0</div>
+                    <div>Gewohnheiten heute</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="points-today">0</div>
+                    <div>Punkte heute</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="active-habits">0</div>
+                    <div>Aktive Gewohnheiten</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pending-tasks">0</div>
+                    <div>Noch zu erledigen</div>
+                </div>
+            </div>
+
+            <!-- Habits Tab -->
+            <div id="habits-tab" class="tab-content active">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Meine Gewohnheiten</h2>
+                    <button class="btn btn-small" onclick="openModal('habit-modal')">+ Neue Gewohnheit</button>
+                </div>
+                <div id="habits-list">
+                    <!-- Habits will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div id="tasks-tab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Meine Gewohnheiten</h2>
+                    <button class="btn btn-small" onclick="openModal('task-modal')">+ Neue Gewohnheit</button>
+                </div>
+                <div id="tasks-list">
+                    <!-- Tasks will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Leaderboard Tab -->
+            <div id="leaderboard-tab" class="tab-content">
+                <h2>Leaderboard - Diesen Monat</h2>
+                <div id="leaderboard-list">
+                    <!-- Leaderboard will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics-tab" class="tab-content">
+                <h2>Analytics</h2>
+                <p>Coming soon - detailed charts and insights about your habit patterns!</p>
+            </div>
+
+        </div>
+
+        <!-- Modals -->
+        <div id="habit-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('habit-modal')">&times;</span>
+                <h2>Neue Gewohnheit</h2>
+                <form id="habit-form">
+                    <div class="form-group">
+                        <label for="habit-title">Gewohnheit:</label>
+                        <input type="text" id="habit-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="habit-description">Beschreibung:</label>
+                        <textarea id="habit-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="habit-category">Kategorie:</label>
+                        <select id="habit-category">
+                            <option value="health">Gesundheit</option>
+                            <option value="diet">Ernährung</option>
+                            <option value="fitness">Fitness</option>
+                            <option value="learning">Lernen</option>
+                            <option value="productivity">Produktivität</option>
+                            <option value="general">Generell</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="habit-points">Belohnungspunkte:</label>
+                        <input type="number" id="habit-points" value="10" min="1" max="100">
+                    </div>
+                    <button type="submit" class="btn">Gewohnheit erstellen</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="task-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('task-modal')">&times;</span>
+                <h2>Add New Task</h2>
+                <form id="task-form">
+                    <div class="form-group">
+                        <label for="task-title">Title:</label>
+                        <input type="text" id="task-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-description">Description:</label>
+                        <textarea id="task-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">Priority:</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-due-date">Due Date:</label>
+                        <input type="date" id="task-due-date">
+                    </div>
+                    <button type="submit" class="btn">Create Task</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let authToken = null;
+        const API_BASE = '/habits';
+
+        // API Helper functions
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(authToken && { Authorization: `Bearer ${authToken}` })
+                },
+                ...options
+            };
+            
+            try {
+                const response = await fetch(url, config);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'API request failed');
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                showAlert(error.message, 'danger');
+                throw error;
+            }
+        }
+
+        // Authentication
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const result = await apiCall('/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+
+                authToken = result.token;
+                currentUser = { id: result.user_id, username: result.username };
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+                showApp();
+                showAlert('Login successful!', 'success');
+            } catch (error) {
+                // Error already handled in apiCall
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const result = await apiCall('/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                authToken = result.token;
+                currentUser = { id: result.user_id, username: result.username };
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+                showApp();
+                showAlert('Registration successful!', 'success');
+            } catch (error) {
+                // Error already handled in apiCall
+            }
+        });
+
+        // Load saved auth state
+        function loadAuthState() {
+            const savedToken = localStorage.getItem('authToken');
+            const savedUser = localStorage.getItem('currentUser');
+            
+            if (savedToken && savedUser) {
+                authToken = savedToken;
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+        }
+
+        function showApp() {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            loadDashboard();
+            loadHabits();
+            loadTasks();
+            loadLeaderboard();
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            try {
+                const stats = await apiCall('/user/dashboard');
+                document.getElementById('habits-today').textContent = stats.today.habits_completed_today || 0;
+                document.getElementById('points-today').textContent = stats.today.points_today || 0;
+                document.getElementById('active-habits').textContent = stats.active_habits || 0;
+                document.getElementById('pending-tasks').textContent = stats.pending_tasks || 0;
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        // Habits
+        async function loadHabits() {
+            try {
+                const habits = await apiCall('/user/habits');
+                const container = document.getElementById('habits-list');
+                
+                if (habits.length === 0) {
+                    container.innerHTML = '<p>Noch keine Gewohnheiten festgelegt, beginne jetzt!</p>';
+                    return;
+                }
+
+                container.innerHTML = habits.map(habit => `
+                    <div class="habit-item">
+                        <div class="habit-content">
+                            <div class="habit-title">${habit.title}</div>
+                            <div class="habit-meta">
+                                <span class="streak-badge">🔥 ${habit.current_streak || 0} day streak</span>
+                                <span class="points-badge">+${habit.reward_points} points</span>
+                            </div>
+                            <div>${habit.description || ''}</div>
+                        </div>
+                        <div class="habit-actions">
+                            <button class="btn btn-success btn-small" onclick="logHabit(${habit.habit_id})">
+                                ✓ Complete
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load habits:', error);
+            }
+        }
+
+        async function logHabit(habitId) {
+            try {
+                await apiCall(`/user/habits/${habitId}/log`, {
+                    method: 'POST'
+                });
+                showAlert('Habit logged successfully!', 'success');
+                loadDashboard();
+                loadHabits();
+            } catch (error) {
+                console.error('Failed to log habit:', error);
+            }
+        }
+
+        // Create Habit
+        document.getElementById('habit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const habitData = {
+                title: document.getElementById('habit-title').value,
+                description: document.getElementById('habit-description').value,
+                category: document.getElementById('habit-category').value,
+                reward_points: parseInt(document.getElementById('habit-points').value)
+            };
+
+            try {
+                await apiCall('/user/habits', {
+                    method: 'POST',
+                    body: JSON.stringify(habitData)
+                });
+                
+                closeModal('habit-modal');
+                document.getElementById('habit-form').reset();
+                showAlert('Habit created successfully!', 'success');
+                loadHabits();
+                loadDashboard();
+            } catch (error) {
+                console.error('Failed to create habit:', error);
+            }
+        });
+
+        // Tasks
+        async function loadTasks() {
+            try {
+                const tasks = await apiCall('/user/tasks');
+                const container = document.getElementById('tasks-list');
+                
+                if (tasks.length === 0) {
+                    container.innerHTML = '<p>Noch keine Gewohnheiten festgelegt, beginne jetzt!</p>';
+                    return;
+                }
+
+                container.innerHTML = tasks.map(task => `
+                    <div class="task-item">
+                        <div class="habit-content">
+                            <div class="habit-title">${task.title} ${task.status === 'completed' ? '✅' : ''}</div>
+                            <div class="habit-meta">
+                                Priority: ${task.priority} | 
+                                ${task.due_date ? `Due: ${task.due_date}` : 'No due date'}
+                            </div>
+                            <div>${task.description || ''}</div>
+                        </div>
+                        ${task.status === 'pending' ? `
+                            <div class="habit-actions">
+                                <button class="btn btn-success btn-small" onclick="completeTask(${task.task_id})">
+                                    ✓ Complete
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+            }
+        }
+
+        async function completeTask(taskId) {
+            try {
+                await apiCall(`/user/tasks/${taskId}/complete`, {
+                    method: 'PUT'
+                });
+                showAlert('Task completed!', 'success');
+                loadTasks();
+                loadDashboard();
+            } catch (error) {
+                console.error('Failed to complete task:', error);
+            }
+        }
+
+        // Create Task
+        document.getElementById('task-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const taskData = {
+                title: document.getElementById('task-title').value,
+                description: document.getElementById('task-description').value,
+                priority: document.getElementById('task-priority').value,
+                due_date: document.getElementById('task-due-date').value || null
+            };
+
+            try {
+                await apiCall('/user/tasks', {
+                    method: 'POST',
+                    body: JSON.stringify(taskData)
+                });
+                
+                closeModal('task-modal');
+                document.getElementById('task-form').reset();
+                showAlert('Task created successfully!', 'success');
+                loadTasks();
+                loadDashboard();
+            } catch (error) {
+                console.error('Failed to create task:', error);
+            }
+        });
+
+        // Leaderboard
+        async function loadLeaderboard() {
+            try {
+                const leaderboard = await apiCall('/leaderboard?limit=10');
+                const container = document.getElementById('leaderboard-list');
+                
+                if (leaderboard.length === 0) {
+                    container.innerHTML = '<p>No leaderboard data yet.</p>';
+                    return;
+                }
+
+                container.innerHTML = leaderboard.map((user, index) => `
+                    <div class="leaderboard-item">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div class="rank">${index + 1}</div>
+                            <div>
+                                <div style="font-weight: 600;">${user.username}</div>
+                                <div style="font-size: 0.9rem; color: #666;">
+                                    ${user.active_days} active days | ${user.avg_points} avg points/day
+                                </div>
+                            </div>
+                        </div>
+                        <div style="font-size: 1.2rem; font-weight: 600; color: #667eea;">
+                            ${user.total_points} pts
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load leaderboard:', error);
+            }
+        }
+
+        // UI Helper functions
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showAlert(message, type) {
+            // Remove existing alerts
+            document.querySelectorAll('.alert').forEach(alert => alert.remove());
+
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        // Initialize app
+        loadAuthState();
+    </script>
+</body>
+</html>

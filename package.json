@@ -1,0 +1,28 @@
+{
+  "name": "trackers",
+  "version": "1.0.0",
+  "description": "Mulitple trackers MariaDB storage",
+  "type": "module",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "jsdom": "^25.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.14.3",
+    "ultimate-express": "^2.0.9"
+  },
+  "keywords": [
+    "router",
+    "mood",
+    "habits",
+    "mariadb"
+  ],
+  "author": "imnotniki",
+  "license": "IDK"
+}
